@@ -27,6 +27,16 @@ root.title("PiUi")
 root.geometry("320x240")
 root.resizable(False, False)
 
+Output = Label(
+    root,
+    text="OUTPUT",
+    font=("arial", 20, "bold"),
+    bg="#111111",
+    fg="white",
+    justify=LEFT,
+    wraplength=650
+)
+
 def chngeInterface():
     global wlanInterface
     if wlanInterface == "wlan0":
@@ -41,6 +51,7 @@ def shutdown():
     countdown(15)
 
 def bleScan():
+    Output.configure(text="Scanning...")
     subprocess.run(["bluetoothctl", "--timeout", "5", "scan", "on"], capture_output=True)
     res = subprocess.run(["bluetoothctl", "devices"], capture_output=True, text=True)
 
@@ -65,7 +76,7 @@ def countdown(seconds):
         Output.configure(text=f"System will power off in {seconds}...")
         root.after(1000, lambda: countdown(seconds - 1))
     else:
-        Output.configure(text="SHUTDOWN!")
+        Output.configure(text="Shutdown!")
         root.after(500, lambda: subprocess.Popen(
             ["shutdown", "-h", "now"]
         ))
@@ -81,7 +92,7 @@ def tglMonitor():
             text=True
         )
         monitor = True
-        Output.configure(text="MONITOR MODE ENABLED")
+        Output.configure(text="monitor mode enabled")
     else:
         result = subprocess.run(
             ["sudo", "airmon-ng", "stop", wlanInterface + "mon"],
@@ -89,13 +100,23 @@ def tglMonitor():
             text=True
         )
         monitor = False
-        Output.configure(text="MONITOR MODE DISABLED")
+        Output.configure(text="monitor mode disabled")
 
 
-def prescan():
-    Output.configure(text="SCANNING...")
+def prescanWifi():
+    Output.configure(text="Scanning...")
     root.update_idletasks()
     WiFiScan()
+
+def prescanBle():
+    Output.configure(text="Scanning...")
+    root.update_idletasks()
+    bleScan()
+
+def prescanLocal():
+    Output.configure(text="Scanning...")
+    root.update_idletasks()
+    LocalScan()
 
 
 def WiFiScan():
@@ -131,6 +152,7 @@ def WiFiScan():
 
 
 def LocalScan():
+    Output.configure(text="Scanning...")
     try:
         res = subprocess.run(
             ["sudo", "arp-scan", "--localnet"],
@@ -207,7 +229,7 @@ ScanBtn = Button(
     root,
     text="WIFIS",
     font=("arial", 60, "bold"),
-    command=prescan,
+    command=prescanWifi,
     bg="#111111",
     fg="white",
     bd=0,
@@ -218,7 +240,7 @@ LocalBtn = Button(
     root,
     text="LOCAL",
     font=("arial", 60, "bold"),
-    command=LocalScan,
+    command=prescanLocal,
     bg="#111111",
     fg="white",
     bd=0,
@@ -231,16 +253,6 @@ Outputlabel = Label(
     font=("arial", 60, "bold"),
     bg="#111111",
     fg="white"
-)
-
-Output = Label(
-    root,
-    text="OUTPUT",
-    font=("arial", 20, "bold"),
-    bg="#111111",
-    fg="white",
-    justify=LEFT,
-    wraplength=650
 )
 
 Beserk = Button(
@@ -258,7 +270,7 @@ Ble = Button(
     root,
     text="BLE",
     font=("arial", 60, "bold"),
-    command=bleScan,
+    command=prescanBle,
     bg="#111111",
     fg="white",
     bd=0,
