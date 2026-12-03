@@ -2,8 +2,21 @@
 from tkinter import *
 import subprocess
 import ipaddress
+#from signal import pause
+#from gpiozero import Button as GpioButton
+
+rasp = False
+
+def raspi_init():
+    global KEY1_PIN, KEY2_PIN, KEY3_PIN
+    KEY1_PIN, KEY2_PIN, KEY3_PIN = 12, 16, 18
+    global btn1, btn2, btn3
+    btn1 = GpioButton(KEY1_PIN, pull_up=True, bounce_time=0.05)
+    btn2 = GpioButton(KEY2_PIN, pull_up=True, bounce_time=0.05)
+    btn3 = GpioButton(KEY3_PIN, pull_up=True, bounce_time=0.05)
 
 root = Tk()
+root.attributes("-fullscreen", True)
 
 monitor = False
 wlanInterface = "wlan0"
@@ -11,12 +24,31 @@ selected = 0
 
 root.configure(bg="#111111")
 root.title("PiUi")
-root.geometry("1920x1080")
+root.geometry("320x240")
 root.resizable(False, False)
 
 def shutdown():
     countdown(15)
 
+def bleScan():
+    subprocess.run(["bluetoothctl", "--timeout", "5", "scan", "on"], capture_output=True)
+    res = subprocess.run(["bluetoothctl", "devices"], capture_output=True, text=True)
+
+    lines = []
+
+    for line in res.stdout.splitlines():
+        parts = (line.split(" ", 2) + [""] * 3)[:3]
+        _, mac, name = parts
+
+        if mac:
+            lines.append(
+                f"{mac} {name or '<unknown>'}"
+            )
+    
+    Output.configure(
+        text="\n".join(lines[:7]) or "No devices found"
+    )
+    
 
 def countdown(seconds):
     if seconds > 0:
@@ -212,9 +244,20 @@ Beserk = Button(
     highlightthickness=0
 )
 
+Ble = Button(
+    root,
+    text="BLE",
+    font=("arial", 60, "bold"),
+    command=bleScan,
+    bg="#111111",
+    fg="white",
+    bd=0,
+    highlightthickness=0
+)
 
 
-Header.place(relx=0, rely=0.05, anchor=W)
+
+Header.place(relx=0.025, rely=0.05, anchor=W)
 
 ShtdwnBtn.place(relx=0, rely=0.85, anchor=W)
 
@@ -228,6 +271,8 @@ Output.place(relx=0.7, rely=0.1, anchor=N)
 
 Beserk.place(relx=0, rely=0.4, anchor=W)
 
+Ble.place(relx=0.3, rely=0.2, anchor=W)
+
 Outputlabel.place(relx=0.7, rely=0.05, anchor=CENTER)
 
 
@@ -236,7 +281,8 @@ buttons = [
     MonitorToggle,
     ScanBtn,
     LocalBtn,
-    Beserk
+    Beserk,
+    Ble
 ]
 
 
@@ -299,7 +345,12 @@ root.bind_all("<Up>", move_up)
 root.bind_all("<Return>", select_button)
 root.bind_all("<Escape>", back)
 
+#btn1.when_pressed = lambda: root.after(0, move_down)
+#btn2.when_pressed = lambda: root.after(0, move_up)
+#btn3.when_pressed = lambda: root.after(0, select_button)
 
+if rasp == True:
+    raspi_init()
 
 update_selection()
 
