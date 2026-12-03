@@ -27,6 +27,16 @@ root.title("PiUi")
 root.geometry("320x240")
 root.resizable(False, False)
 
+def chngeInterface():
+    global wlanInterface
+    if wlanInterface == "wlan0":
+        wlanInterface = "wlan1"
+        Output.configure(text="Interface is now: wlan1")
+    elif wlanInterface == "wlan1":
+        wlanInterface = "wlan0"
+        Output.configure(text="Interface is now: wlan0")
+    print(f"Selected interface: {wlanInterface}")
+
 def shutdown():
     countdown(15)
 
@@ -171,22 +181,22 @@ Header = Label(
     fg="#c084e3"
 )
 
-ShtdwnBtn = Button(
+MonitorToggle = Button(
     root,
-    text="SHUTDOWN",
-    font=("arial", 60, "bold"),
-    command=shutdown,
+    text="MONITOR",
+    font=("arial", 40, "bold"),
+    command=tglMonitor,
     bg="#111111",
     fg="white",
     bd=0,
     highlightthickness=0
 )
 
-MonitorToggle = Button(
+ShtdwnBtn = Button(
     root,
-    text="MONITOR",
+    text="SHUTDOWN",
     font=("arial", 40, "bold"),
-    command=tglMonitor,
+    command=shutdown,
     bg="#111111",
     fg="white",
     bd=0,
@@ -255,13 +265,24 @@ Ble = Button(
     highlightthickness=0
 )
 
+InterfaceChange = Button(
+    root,
+    text="INTERFACE",
+    font=("arial", 40, "bold"),
+    command=chngeInterface,
+    bg="#111111",
+    fg="white",
+    bd=0,
+    highlightthickness=0
+)
+
 
 
 Header.place(relx=0.025, rely=0.05, anchor=W)
 
-ShtdwnBtn.place(relx=0, rely=0.85, anchor=W)
+ShtdwnBtn.place(relx=1, rely=0.85, anchor=E)
 
-MonitorToggle.place(relx=1, rely=0.85, anchor=E)
+MonitorToggle.place(relx=1, rely=0.95, anchor=E)
 
 ScanBtn.place(relx=0, rely=0.2, anchor=W)
 
@@ -275,6 +296,8 @@ Ble.place(relx=0.3, rely=0.2, anchor=W)
 
 Outputlabel.place(relx=0.7, rely=0.05, anchor=CENTER)
 
+InterfaceChange.place(relx=1, rely=0.75, anchor=E)
+
 
 buttons = [
     ShtdwnBtn,
@@ -282,7 +305,8 @@ buttons = [
     ScanBtn,
     LocalBtn,
     Beserk,
-    Ble
+    Ble,
+    InterfaceChange
 ]
 
 
